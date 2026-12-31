@@ -921,7 +921,7 @@ pub fn fmod<const N: usize>(x: F64x<N>, y: F64x<N>) -> F64x<N> {
     for _ in 0..21 {
         // ceil(log2(DBL_MAX) / 52)
         let mut q = trunc_positive(toward0(r.0) * rd);
-        if cfg!(target_feature = "fma") {
+        if cfg!(not(target_feature = "fma")) {
             q = F64x::from_bits(q.to_bits() & U64x::splat(0xffff_ffff_ffff_fffe));
         }
         q = ((F64x::splat(3.) * d).simd_gt(r.0) & r.0.simd_ge(d)).select(F64x::splat(2.), q);
@@ -971,7 +971,7 @@ pub fn remainder<const N: usize>(x: F64x<N>, y: F64x<N>) -> F64x<N> {
     for _ in 0..21 {
         // ceil(log2(DBL_MAX) / 52)
         let mut q = rintk2(r.0 * rd);
-        if cfg!(target_feature = "fma") {
+        if cfg!(not(target_feature = "fma")) {
             q = F64x::from_bits(q.to_bits() & U64x::splat(0xffff_ffff_ffff_fffe));
         }
         q =

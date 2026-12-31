@@ -286,7 +286,8 @@ pub fn sqrt(mut d: f64) -> f64 {
     }
 
     // http://en.wikipedia.org/wiki/Fast_inverse_square_root
-    let mut x = f64::from_bits(0x_5fe6_ec85_e7de_30da - ((d + 1e-320).to_bits() >> 1));
+    let mut x =
+        f64::from_bits(0x_5fe6_ec85_e7de_30da_u64.wrapping_sub((d + 1e-320).to_bits() >> 1));
 
     x = x * (1.5 - 0.5 * d * x * x);
     x = x * (1.5 - 0.5 * d * x * x);

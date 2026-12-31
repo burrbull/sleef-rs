@@ -452,7 +452,7 @@ fn rintk(x: f64) -> f64 {
 
 #[inline]
 fn ceilk(x: f64) -> isize {
-    (x as isize) + (if x < 0. { 0 } else { 1 })
+    (x as isize).wrapping_add(if x < 0. { 0 } else { 1 })
 }
 
 #[inline]
@@ -868,15 +868,15 @@ pub fn nextafter(x: f64, y: f64) -> f64 {
     let mut cxi = x.to_bits() as i64;
     let c = (cxi < 0) == (y < x);
     if c {
-        cxi = -(cxi ^ i64::MIN);
+        cxi = (cxi ^ i64::MIN).wrapping_neg();
     }
 
     if x != y {
-        cxi -= 1;
+        cxi = cxi.wrapping_sub(1);
     }
 
     if c {
-        cxi = -(cxi ^ i64::MIN);
+        cxi = (cxi ^ i64::MIN).wrapping_neg();
     }
 
     let cxf = f64::from_bits(cxi as u64);

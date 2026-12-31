@@ -881,10 +881,10 @@ pub fn log10(mut d: f64) -> f64 {
         )
         .add_checked(x2 * x.0 * t);
 
-    if d.is_infinite() {
-        f64::INFINITY
-    } else if (d < 0.) || d.is_nan() {
+    if (d < 0.) || d.is_nan() {
         f64::NAN
+    } else if d.is_infinite() {
+        f64::INFINITY
     } else if d == 0. {
         f64::NEG_INFINITY
     } else {
@@ -1295,6 +1295,8 @@ pub fn pow(x: f64, y: f64) -> f64 {
     let efx = (fabsk(x) - 1.).mul_sign(y);
     if (y == 0.) || (x == 1.) {
         1.
+    } else if x.is_nan() || y.is_nan() {
+        f64::NAN
     } else if y.is_infinite() {
         if efx < 0. {
             0.
@@ -1310,8 +1312,6 @@ pub fn pow(x: f64, y: f64) -> f64 {
             f64::INFINITY
         })
         .mul_sign(if yisodd { x } else { 1. })
-    } else if x.is_nan() || y.is_nan() {
-        f64::NAN
     } else {
         result
     }

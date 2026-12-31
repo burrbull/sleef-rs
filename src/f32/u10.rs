@@ -1273,7 +1273,7 @@ fn gammafk(a: f32) -> (Doubled<f32>, Doubled<f32>) {
     clc = if otiny {
         Doubled::from(41.588_830_833_596_718_565_03) // log(2^60)
     } else if oref {
-        Doubled::from(1.144_729_885_849_400_163_9_f32) + (-clc)
+        Doubled::<f32>::from(1.144_729_885_849_400_163_9_f64) + (-clc)
     } else {
         clc
     }; // log(M_PI)

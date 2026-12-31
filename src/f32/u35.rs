@@ -361,7 +361,7 @@ fn atan2kf(mut y: f32, mut x: f32) -> f32 {
     );
 
     t = u * t * s + s;
-    (q as f32) * f32::consts::FRAC_PI_2 + t
+    (q as f32) * FRAC_PI_2 + t
 }
 
 /// Arc tangent function of two variables

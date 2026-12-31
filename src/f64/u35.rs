@@ -444,7 +444,7 @@ fn atan2k(mut y: f64, mut x: f64) -> f64 {
     );
 
     let t = u * t * s + s;
-    (q as f64) * f64::consts::FRAC_PI_2 + t
+    (q as f64) * FRAC_PI_2 + t
 }
 
 /// Arc tangent function of two variables

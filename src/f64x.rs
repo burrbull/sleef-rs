@@ -285,7 +285,11 @@ impl<const N: usize> Round for F64x<N> {
     type Int = Ix<N>;
     #[inline]
     fn trunc(self) -> Self {
-        self.trunci().cast()
+        if cfg!(feature = "full_fp_rounding") {
+            std::simd::StdFloat::trunc(self)
+        } else {
+            self.trunci().cast()
+        }
     }
     #[inline]
     fn trunci(self) -> Self::Int {

@@ -518,7 +518,8 @@ pub(crate) fn ldexpkf<const N: usize>(mut x: F32x<N>, mut q: I32x<N>) -> F32x<N>
     let n = m.simd_gt(I32x::splat(0xff)).to_int();
     m = (!n & m) | (n & I32x::splat(0xff));
     let u = F32x::from_bits((m << I32x::splat(23)).cast());
-    x *= u * u * u * u;
+    // one factor at a time: `u * u * u * u` alone may overflow or underflow
+    x = x * u * u * u * u;
     let u = F32x::from_bits(((q + I32x::splat(0x7f)) << I32x::splat(23)).cast());
     x * u
 }

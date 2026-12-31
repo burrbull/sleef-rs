@@ -791,7 +791,7 @@ pub fn atan2<const N: usize>(y: F64x<N>, x: F64x<N>) -> F64x<N> {
         .abs()
         .simd_lt(F64x::splat(5.562_684_646_268_008_398_4_e-309)); // nexttoward((1.0 / DBL_MAX), 1)
     let x = o.select(x * F64x::D1_53, x);
-    let y = o.select(y * F64x::D1_23, y);
+    let y = o.select(y * F64x::D1_53, y);
 
     let d = atan2k_u1(Doubled::from(y.abs()), Doubled::from(x));
     let mut r = F64x::from(d);

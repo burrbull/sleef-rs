@@ -285,7 +285,11 @@ impl<const N: usize> Round for F64x<N> {
     type Int = Ix<N>;
     #[inline]
     fn trunc(self) -> Self {
-        self.trunci().cast()
+        if cfg!(feature = "full_fp_rounding") {
+            std::simd::StdFloat::trunc(self)
+        } else {
+            self.trunci().cast()
+        }
     }
     #[inline]
     fn trunci(self) -> Self::Int {
@@ -815,13 +819,14 @@ pub fn frfrexp<const N: usize>(x: F64x<N>) -> F64x<N> {
 
 /// Exponent of an FP number
 pub fn expfrexp<const N: usize>(x: F64x<N>) -> Ix<N> {
-    let x = x
-        .abs()
-        .simd_lt(F64x::splat(f64::MIN_POSITIVE))
-        .select(x * F64x::D1_63, x);
+    let o = x.abs().simd_lt(F64x::splat(f64::MIN_POSITIVE));
+    let x = o.select(x * F64x::D1_63, x);
 
     let mut ret = cast_from_upper(x.to_bits());
-    ret = ((ret.cast() >> Ux::splat(20)).cast() & Ix::splat(0x7ff)) - Ix::splat(0x3fe);
+    ret = (ret.cast() >> Ux::splat(20)).cast() & Ix::splat(0x7ff);
+    ret -= o
+        .cast::<i32>()
+        .select(Ix::splat(0x3fe + 63), Ix::splat(0x3fe));
 
     (x.simd_eq(F64x::ZERO) | x.is_nan() | x.is_infinite())
         .cast::<i32>()
@@ -921,7 +926,7 @@ pub fn fmod<const N: usize>(x: F64x<N>, y: F64x<N>) -> F64x<N> {
     for _ in 0..21 {
         // ceil(log2(DBL_MAX) / 52)
         let mut q = trunc_positive(toward0(r.0) * rd);
-        if cfg!(target_feature = "fma") {
+        if cfg!(not(target_feature = "fma")) {
             q = F64x::from_bits(q.to_bits() & U64x::splat(0xffff_ffff_ffff_fffe));
         }
         q = ((F64x::splat(3.) * d).simd_gt(r.0) & r.0.simd_ge(d)).select(F64x::splat(2.), q);
@@ -971,7 +976,7 @@ pub fn remainder<const N: usize>(x: F64x<N>, y: F64x<N>) -> F64x<N> {
     for _ in 0..21 {
         // ceil(log2(DBL_MAX) / 52)
         let mut q = rintk2(r.0 * rd);
-        if cfg!(target_feature = "fma") {
+        if cfg!(not(target_feature = "fma")) {
             q = F64x::from_bits(q.to_bits() & U64x::splat(0xffff_ffff_ffff_fffe));
         }
         q =

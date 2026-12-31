@@ -420,7 +420,7 @@ fn rintfk(x: f32) -> f32 {
 
 #[inline]
 fn ceilfk(x: f32) -> i32 {
-    (x as i32) + (if x < 0. { 0 } else { 1 })
+    (x as i32).wrapping_add(if x < 0. { 0 } else { 1 })
 }
 
 #[inline]
@@ -846,15 +846,15 @@ pub fn nextafterf(x: f32, y: f32) -> f32 {
     let mut cxi = (if x == 0. { 0.0.mul_sign(y) } else { x }).to_bits() as i32;
     let c = (cxi < 0) == (y < x);
     if c {
-        cxi = -(cxi ^ i32::MIN);
+        cxi = (cxi ^ i32::MIN).wrapping_neg();
     }
 
     if x != y {
-        cxi -= 1;
+        cxi = cxi.wrapping_sub(1);
     }
 
     if c {
-        cxi = -(cxi ^ i32::MIN);
+        cxi = (cxi ^ i32::MIN).wrapping_neg();
     }
 
     let cxf = f32::from_bits(cxi as u32);

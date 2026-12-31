@@ -299,7 +299,11 @@ impl<const N: usize> Round for F32x<N> {
     type Int = I32x<N>;
     #[inline]
     fn trunc(self) -> Self {
-        self.trunci().cast()
+        if cfg!(feature = "full_fp_rounding") {
+            std::simd::StdFloat::trunc(self)
+        } else {
+            self.trunci().cast()
+        }
     }
     #[inline]
     fn trunci(self) -> Self::Int {
@@ -518,7 +522,8 @@ pub(crate) fn ldexpkf<const N: usize>(mut x: F32x<N>, mut q: I32x<N>) -> F32x<N>
     let n = m.simd_gt(I32x::splat(0xff)).to_int();
     m = (!n & m) | (n & I32x::splat(0xff));
     let u = F32x::from_bits((m << I32x::splat(23)).cast());
-    x *= u * u * u * u;
+    // one factor at a time: `u * u * u * u` alone may overflow or underflow
+    x = x * u * u * u * u;
     let u = F32x::from_bits(((q + I32x::splat(0x7f)) << I32x::splat(23)).cast());
     x * u
 }
@@ -845,16 +850,14 @@ pub fn frfrexpf<const N: usize>(x: F32x<N>) -> F32x<N> {
 }
 
 /// Exponent of an FP number
-pub fn expfrexpf<const N: usize>(_x: F32x<N>) -> I32x<N> {
-    /*
-      x = x.abs().simd_lt(F32x::splat(f32::MIN_POSITIVE)).select(x * F1_63X, x);
+pub fn expfrexpf<const N: usize>(x: F32x<N>) -> I32x<N> {
+    let o = x.abs().simd_lt(F32x::splat(f32::MIN_POSITIVE));
+    let x = o.select(x * F32x::F1_32, x);
 
-      let mut ret = I32x::from_cast($ix::from_bits(x);
-      ret = (vsrl_vi_vi_i(ret, 20) & $ix::splat(0x7ff)) - $ix::splat(0x3fe);
+    let mut ret = (x.to_bits() >> U32x::splat(23)).cast() & I32x::splat(0xff);
+    ret -= o.select(I32x::splat(0x7e + 32), I32x::splat(0x7e));
 
-      (x.simd_eq(F32x::ZERO) | x.is_nan() | x.is_infinite()).select($ix::splat(0), ret)
-    */
-    I32x::splat(0)
+    (x.simd_eq(F32x::ZERO) | x.is_nan() | x.is_infinite()).select(I32x::splat(0), ret)
 }
 
 /// FP remainder

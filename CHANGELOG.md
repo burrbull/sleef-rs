@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `sin`, `cos`, `tan` and `sincos` return NaN for NaN and infinity instead of panicking
+- `f32x`: `ldexpf` and `pow_u10` for large exponents, `sin_u35_deterministic` and
+  `cos_u35_deterministic` for large arguments, `expfrexpf`
+- `f64x`: `fmod` and `remainder` without FMA, `atan2_u10` and `expfrexp` for subnormal numbers
+- `f32`: `atan2_u35` for zeros and infinities, precision of `erfc_u15`, `lgamma_u10` and `tgamma_u10`
+- `f64`: `pow_u10(0, NaN)`, `log10_u10(-infinity)`
+- `fmod`, `remainder` and `pow_u10` with the feature `full_fp_rounding`
+- Integer overflows in debug builds
+
 ## [v0.3.2] - 2024-01-24
 
 - ported some chenges (fixes) from `sleef`

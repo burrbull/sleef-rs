@@ -88,7 +88,7 @@ pub fn sinf_deterministic<const N: usize>(mut d: F32x<N>) -> F32x<N> {
         let g = r.abs().simd_lt(F32x::TRIGRANGEMAX);
 
         if !g.all() {
-            let (mut dfidf, dfii) = rempif(d);
+            let (mut dfidf, dfii) = rempif(r);
             let mut q2 = dfii & I32x::splat(3);
             q2 = q2
                 + q2
@@ -235,7 +235,7 @@ pub fn cosf_deterministic<const N: usize>(mut d: F32x<N>) -> F32x<N> {
         let g = r.abs().simd_lt(F32x::TRIGRANGEMAX);
 
         if !g.all() {
-            let (mut dfidf, dfii) = rempif(d);
+            let (mut dfidf, dfii) = rempif(r);
             let mut q2 = dfii & I32x::splat(3);
             q2 = q2
                 + q2

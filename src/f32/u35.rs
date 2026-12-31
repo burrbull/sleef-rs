@@ -372,13 +372,12 @@ fn atan2kf(mut y: f32, mut x: f32) -> f32 {
 pub fn atan2f(y: f32, x: f32) -> f32 {
     let mut r = atan2kf(fabsfk(y), x);
 
-    r = if x.is_infinite() || (x == 0.) {
-        FRAC_PI_2
-            - (if x.is_infinite() {
-                x.sign() * FRAC_PI_2
-            } else {
-                0.
-            })
+    r = if y == 0. {
+        if x.sign() == -1. {
+            PI
+        } else {
+            0.
+        }
     } else if y.is_infinite() {
         FRAC_PI_2
             - (if x.is_infinite() {
@@ -386,12 +385,13 @@ pub fn atan2f(y: f32, x: f32) -> f32 {
             } else {
                 0.
             })
-    } else if y == 0. {
-        if x.sign() == -1. {
-            PI
-        } else {
-            0.
-        }
+    } else if x.is_infinite() || (x == 0.) {
+        FRAC_PI_2
+            - (if x.is_infinite() {
+                x.sign() * FRAC_PI_2
+            } else {
+                0.
+            })
     } else {
         r.mul_sign(x)
     };

@@ -819,13 +819,14 @@ pub fn frfrexp<const N: usize>(x: F64x<N>) -> F64x<N> {
 
 /// Exponent of an FP number
 pub fn expfrexp<const N: usize>(x: F64x<N>) -> Ix<N> {
-    let x = x
-        .abs()
-        .simd_lt(F64x::splat(f64::MIN_POSITIVE))
-        .select(x * F64x::D1_63, x);
+    let o = x.abs().simd_lt(F64x::splat(f64::MIN_POSITIVE));
+    let x = o.select(x * F64x::D1_63, x);
 
     let mut ret = cast_from_upper(x.to_bits());
-    ret = ((ret.cast() >> Ux::splat(20)).cast() & Ix::splat(0x7ff)) - Ix::splat(0x3fe);
+    ret = (ret.cast() >> Ux::splat(20)).cast() & Ix::splat(0x7ff);
+    ret -= o
+        .cast::<i32>()
+        .select(Ix::splat(0x3fe + 63), Ix::splat(0x3fe));
 
     (x.simd_eq(F64x::ZERO) | x.is_nan() | x.is_infinite())
         .cast::<i32>()
